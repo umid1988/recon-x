@@ -3,6 +3,7 @@
 A minimal, browser-based dashboard for security researchers and penetration testers — aggregating 24 OSINT & recon tools in one place.
 
 ---
+<img width="1439" height="747" alt="image" src="https://github.com/user-attachments/assets/b89ff620-7263-4d61-b9e0-9b45f28f2710" />
 
 ## Overview
 
