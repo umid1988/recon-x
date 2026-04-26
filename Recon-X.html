@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RECON-X // Pentester Intelligence Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #060a0f;
+  --bg1:      #080d14;
+  --bg2:      #0b1220;
+  --bg3:      #0e172a;
+  --line:     #111d33;
+  --line2:    #1a2d4a;
+  --cyan:     #00ffe7;
+  --cyan-dim: rgba(0,255,231,0.12);
+  --cyan-glow:rgba(0,255,231,0.35);
+  --red:      #ff3b5c;
+  --amber:    #ffb340;
+  --green:    #39ffa0;
+  --purple:   #a855f7;
+  --blue:     #3b82f6;
+  --text:     #c9d8ef;
+  --muted:    #3f5878;
+  --muted2:   #2a3d58;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(0,255,231,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,231,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events:none; z-index:0;
+}
+
+.app { position:relative; z-index:1; display:flex; flex-direction:column; min-height:100vh; }
+
+/* TOP BAR */
+.topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 0 28px;
+  height: 56px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(8,13,20,0.97);
+  backdrop-filter: blur(12px);
+  position: sticky; top:0; z-index: 100;
+  flex-shrink:0;
+}
+
+.tb-left { display:flex; align-items:center; gap:20px; }
+
+.tb-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 5px;
+  color: var(--cyan);
+  text-shadow: 0 0 20px var(--cyan-glow);
+}
+
+.tb-version {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  border: 1px solid var(--muted2);
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.tb-right { display:flex; align-items:center; gap:16px; }
+
+.sys-indicator {
+  display:flex; align-items:center; gap:7px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+}
+
+.pulse {
+  width:6px; height:6px;
+  border-radius:50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; box-shadow: 0 0 8px var(--green); }
+  50%      { opacity:0.3; box-shadow: none; }
+}
+
+.tb-clock {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--cyan);
+  letter-spacing: 2px;
+  opacity: 0.6;
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  flex: 1;
+  overflow: hidden;
+  height: calc(100vh - 56px);
+}
+
+/* SIDEBAR */
+.sidebar {
+  border-right: 1px solid var(--line);
+  background: var(--bg1);
+  display:flex; flex-direction:column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar::-webkit-scrollbar { width:3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--line2); }
+
+.sb-section {
+  border-bottom: 1px solid var(--line);
+  padding: 16px;
+  flex-shrink:0;
+}
+
+.sb-label {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display:flex; align-items:center; gap:8px;
+}
+
+.sb-label::after {
+  content:'';
+  flex:1; height:1px;
+  background: var(--line2);
+}
+
+.search-wrap { position:relative; }
+
+.search-ico {
+  position:absolute; left:10px; top:50%;
+  transform: translateY(-50%);
+  font-size:13px; color: var(--muted);
+  pointer-events:none;
+}
+
+.sb-search {
+  width:100%;
+  background: var(--bg2);
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  padding: 8px 10px 8px 30px;
+  color: var(--text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  outline:none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.sb-search:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(0,255,231,0.08);
+}
+.sb-search::placeholder { color: var(--muted); }
+
+.stat-grid {
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stat-box {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 10px 8px;
+  text-align:center;
+}
+
+.stat-n {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--cyan);
+  line-height: 1;
+}
+
+.stat-l {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.cat-list { display:flex; flex-direction:column; gap:2px; }
+
+.cat-row {
+  display:flex; align-items:center; gap:8px;
+  padding: 7px 8px;
+  border-radius: 4px;
+  cursor:pointer;
+  transition: background .15s;
+  user-select:none;
+}
+
+.cat-row:hover { background: rgba(0,255,231,0.04); }
+.cat-row.active { background: rgba(0,255,231,0.08); }
+
+.cat-pip {
+  width:6px; height:6px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+
+.cat-name {
+  font-size:11px; flex:1;
+  color: var(--text);
+  letter-spacing:.3px;
+}
+
+.cat-row.active .cat-name { color: var(--cyan); }
+
+.cat-n {
+  font-size:10px;
+  color: var(--muted);
+  background: var(--bg3);
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.action-btn {
+  width:100%;
+  display:flex; align-items:center; gap:8px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--line2);
+  background: transparent;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  cursor:pointer;
+  transition: all .15s;
+  margin-bottom: 6px;
+  letter-spacing:.5px;
+}
+
+.action-btn:hover {
+  border-color: var(--cyan);
+  background: var(--cyan-dim);
+  color: var(--cyan);
+}
+
+.action-btn.danger:hover {
+  border-color: var(--red);
+  background: rgba(255,59,92,.08);
+  color: var(--red);
+}
+
+/* RIGHT PANEL */
+.right-panel {
+  display:flex; flex-direction:column;
+  overflow: hidden;
+  height: 100%;
+}
+
+.viewer { border-bottom: 1px solid var(--line); flex-shrink:0; }
+
+.viewer-chrome {
+  display:flex; align-items:center; gap:10px;
+  padding: 10px 16px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--line);
+}
+
+.chrome-dots { display:flex; gap:5px; }
+.cd { width:10px; height:10px; border-radius:50%; }
+.cd-r { background: #ff5f57; }
+.cd-y { background: #febc2e; }
+.cd-g { background: #28c840; }
+
+.addr-bar {
+  flex:1;
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  transition: color .2s;
+}
+
+.addr-bar.active { color: var(--cyan); }
+
+.chrome-actions { display:flex; gap:6px; }
+
+.cb {
+  background: transparent;
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  padding: 5px 12px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  cursor:pointer;
+  transition: all .15s;
+  letter-spacing: 1px;
+  text-decoration:none;
+  display:inline-flex; align-items:center; gap:5px;
+  white-space:nowrap;
+}
+
+.cb:hover { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+.cb.reload:hover { border-color: var(--amber); color: var(--amber); background: rgba(255,179,64,.08); }
+
+.iframe-wrap {
+  height: 390px;
+  position:relative;
+  background: #05090e;
+}
+
+iframe#frame {
+  width:100%; height:100%;
+  border:none;
+  display:block;
+  opacity:0;
+  transition: opacity .3s;
+}
+
+iframe#frame.loaded { opacity:1; }
+
+.empty-state {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:14px;
+  pointer-events:none;
+}
+
+.es-icon { opacity:.85; }
+
+/* Satellite orbit animation */
+.orbit-scene {
+  width: 240px;
+  height: 240px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.earth {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow:
+    inset -10px -8px 20px rgba(0,0,0,.6),
+    inset 5px 5px 15px rgba(80,160,255,.12),
+    0 0 30px rgba(0,180,255,.22),
+    0 0 70px rgba(0,80,180,.12);
+  animation: earth-spin 12s linear infinite;
+}
+
+@keyframes earth-spin {
+  from { filter: hue-rotate(0deg); }
+  to   { filter: hue-rotate(0deg); } /* keep color, spin via SVG */
+}
+
+.earth svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* atmosphere glow ring */
+.earth-atmo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 55%, rgba(100,200,255,.08) 70%, rgba(60,160,255,.18) 85%, rgba(30,100,220,.25) 100%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* cloud layer */
+.earth-clouds {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.earth-clouds svg {
+  width: 200%;
+  height: 100%;
+  animation: cloud-drift 18s linear infinite;
+}
+
+@keyframes cloud-drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* night side shadow */
+.earth-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 72% 50%, transparent 38%, rgba(0,5,20,.55) 60%, rgba(0,2,10,.85) 80%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* orbit ring */
+.orbit-ring {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 1px dashed rgba(0,255,231,.2);
+  animation: ring-pulse 3s ease-in-out infinite;
+}
+
+@keyframes ring-pulse {
+  0%,100% { border-color: rgba(0,255,231,.2); }
+  50%      { border-color: rgba(0,255,231,.4); }
+}
+
+/* satellite wrapper — orbits around earth */
+.sat-orbit {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  animation: orbit 4s linear infinite;
+  transform-origin: center center;
+}
+
+@keyframes orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* satellite itself — counter-rotate to stay upright */
+.sat {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: counter-rotate 4s linear infinite;
+  transform-origin: center 85px; /* keeps it at orbit distance */
+  filter: drop-shadow(0 0 4px rgba(0,255,231,.7));
+}
+
+@keyframes counter-rotate {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to   { transform: translateX(-50%) rotate(-360deg); }
+}
+
+/* signal ping */
+.sat-ping {
+  position: absolute;
+  top: -18px; left: 50%;
+  transform: translateX(-50%);
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: sat-ping-anim 4s linear infinite;
+  opacity: 0;
+}
+
+@keyframes sat-ping-anim {
+  0%   { opacity:0; transform: translateX(-50%) scale(1); }
+  10%  { opacity:1; }
+  40%  { opacity:0; transform: translateX(-50%) scale(3); }
+  100% { opacity:0; }
+}
+
+/* orbit trail */
+.sat-trail {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(0,255,231,0) 0%,
+    rgba(0,255,231,0) 70%,
+    rgba(0,255,231,.15) 90%,
+    rgba(0,255,231,.35) 100%
+  );
+  animation: orbit 4s linear infinite;
+}
+
+.es-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 6px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.es-sub {
+  font-size: 10px;
+  color: var(--muted2);
+  letter-spacing: .5px;
+  text-align:center;
+  line-height: 1.9;
+  max-width: 320px;
+}
+
+.load-bar {
+  position:absolute; bottom:0; left:0;
+  height:2px;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+  width:0;
+  transition: width .4s ease;
+  box-shadow: 0 0 8px var(--cyan-glow);
+}
+
+/* TOOLS SECTION */
+.tools-section {
+  flex:1; overflow-y:auto;
+  padding: 16px;
+}
+
+.tools-section::-webkit-scrollbar { width:4px; }
+.tools-section::-webkit-scrollbar-thumb { background: var(--line2); border-radius:2px; }
+
+.tools-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom: 14px;
+}
+
+.tools-title {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.tools-count {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bg2);
+  padding: 2px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 8px;
+}
+
+/* TOOL CARD */
+.tool-card {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+  cursor:pointer;
+  transition: all .18s;
+  position:relative;
+  overflow:hidden;
+  display:flex; flex-direction:column; gap:8px;
+  animation: fadeIn .3s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(5px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.tool-card::before {
+  content:'';
+  position:absolute; left:0; top:0; bottom:0;
+  width:2px;
+  background: var(--c, var(--cyan));
+  opacity:0;
+  transition: opacity .18s;
+}
+
+.tool-card:hover {
+  border-color: var(--c, var(--cyan));
+  background: var(--bg3);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(0,0,0,.45);
+}
+
+.tool-card:hover::before,
+.tool-card.active::before { opacity:1; }
+
+.tool-card.active {
+  border-color: var(--c, var(--cyan));
+  background: var(--bg3);
+}
+
+.tc-top {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  gap:4px;
+}
+
+.tc-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.tc-badge {
+  font-size: 8px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+  white-space:nowrap;
+  text-transform:uppercase;
+}
+
+.tc-name {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+  letter-spacing: .5px;
+  transition: color .15s;
+}
+
+.tool-card:hover .tc-name,
+.tool-card.active .tc-name { color: var(--c, var(--cyan)); }
+
+.tc-bottom {
+  display:flex; align-items:center; justify-content:space-between;
+}
+
+.tc-dot {
+  width:5px; height:5px;
+  border-radius:50%;
+  background: var(--c);
+  opacity:.5;
+}
+
+.tc-arrow {
+  font-size: 12px;
+  color: var(--muted2);
+  transition: color .15s, transform .15s;
+}
+
+.tool-card:hover .tc-arrow {
+  color: var(--c, var(--cyan));
+  transform: translateX(3px);
+}
+
+/* NOTICE */
+.notice {
+  display:flex; align-items:flex-start; gap:8px;
+  background: rgba(255,179,64,.05);
+  border-top: 1px solid rgba(255,179,64,.15);
+  padding: 8px 16px;
+  font-size: 10px;
+  color: rgba(255,179,64,.7);
+  letter-spacing: .3px;
+  line-height: 1.7;
+  flex-shrink:0;
+}
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; height: auto; }
+  .sidebar { display:none; }
+  .topbar { padding: 0 14px; }
+  .iframe-wrap { height: 280px; }
+  .tools-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="tb-logo">RECON-X</div>
+      <div class="tb-version">v2.4.1</div>
+    </div>
+    <div class="tb-right">
+      <div class="sys-indicator">
+        <div class="pulse"></div>
+        <span>ALL SYSTEMS ONLINE</span>
+      </div>
+      <div class="tb-clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="sb-section">
+        <div class="sb-label">Search</div>
+        <div class="search-wrap">
+          <span class="search-ico">⌕</span>
+          <input class="sb-search" id="q" placeholder="Filter tools..." oninput="render()" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-label">Session Stats</div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-n">24</div>
+            <div class="stat-l">Total</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-n" id="s-shown">24</div>
+            <div class="stat-l">Shown</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-n">7</div>
+            <div class="stat-l">Categories</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-n" id="s-visits">0</div>
+            <div class="stat-l">Visits</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sb-section" style="flex:1;">
+        <div class="sb-label">Categories</div>
+        <div class="cat-list" id="catList"></div>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-label">Actions</div>
+        <button class="action-btn" onclick="openSelected()">↗ &nbsp;Open in New Tab</button>
+        <button class="action-btn" onclick="copyUrl()">⊟ &nbsp;Copy URL</button>
+        <button class="action-btn danger" onclick="openBulk()">⚡ &nbsp;Open All Filtered</button>
+      </div>
+    </aside>
+
+    <div class="right-panel">
+      <div class="viewer">
+        <div class="viewer-chrome">
+          <div class="chrome-dots">
+            <div class="cd cd-r"></div>
+            <div class="cd cd-y"></div>
+            <div class="cd cd-g"></div>
+          </div>
+          <div class="addr-bar" id="addrBar">Select a tool to begin reconnaissance...</div>
+          <div class="chrome-actions">
+            <button class="cb reload" onclick="reloadFrame()">↺ Reload</button>
+            <a class="cb" id="extLink" href="#" target="_blank">↗ External</a>
+          </div>
+        </div>
+        <div class="iframe-wrap">
+          <div class="empty-state" id="emptyState">
+            <div class="es-icon">
+              <div class="orbit-scene">
+                <div class="sat-trail"></div>
+                <div class="orbit-ring"></div>
+                <div class="earth"></div>
+                <div class="sat-orbit">
+                  <div class="sat">
+                    <svg width="28" height="12" viewBox="0 0 28 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect x="0" y="3" width="8" height="6" rx="1" fill="#1a6b8a" stroke="#00ffe7" stroke-width="0.5" opacity="0.9"/>
+                      <line x1="2" y1="3" x2="2" y2="9" stroke="#00ffe7" stroke-width="0.3" opacity="0.5"/>
+                      <line x1="4" y1="3" x2="4" y2="9" stroke="#00ffe7" stroke-width="0.3" opacity="0.5"/>
+                      <line x1="6" y1="3" x2="6" y2="9" stroke="#00ffe7" stroke-width="0.3" opacity="0.5"/>
+                      <rect x="8" y="5.5" width="2" height="1" fill="#00ffe7" opacity="0.7"/>
+                      <rect x="10" y="2" width="8" height="8" rx="1.5" fill="#0e2040" stroke="#00ffe7" stroke-width="0.6"/>
+                      <rect x="11.5" y="3.5" width="5" height="5" rx="1" fill="#1a3a6a" opacity="0.8"/>
+                      <circle cx="14" cy="6" r="1.2" fill="#00ffe7" opacity="0.4"/>
+                      <rect x="18" y="5.5" width="2" height="1" fill="#00ffe7" opacity="0.7"/>
+                      <rect x="20" y="3" width="8" height="6" rx="1" fill="#1a6b8a" stroke="#00ffe7" stroke-width="0.5" opacity="0.9"/>
+                      <line x1="22" y1="3" x2="22" y2="9" stroke="#00ffe7" stroke-width="0.3" opacity="0.5"/>
+                      <line x1="24" y1="3" x2="24" y2="9" stroke="#00ffe7" stroke-width="0.3" opacity="0.5"/>
+                      <line x1="26" y1="3" x2="26" y2="9" stroke="#00ffe7" stroke-width="0.3" opacity="0.5"/>
+                      <line x1="14" y1="2" x2="14" y2="0" stroke="#00ffe7" stroke-width="0.6" opacity="0.8"/>
+                      <circle cx="14" cy="0" r="0.8" fill="#00ffe7" opacity="0.9"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="sat-ping"></div>
+              </div>
+            </div>
+            <div class="es-title">Awaiting Target</div>
+            <div class="es-sub">Select a reconnaissance tool from the grid below to load it here. Use "External" if the site blocks embedding.</div>
+          </div>
+          <iframe id="frame"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
+            referrerpolicy="no-referrer">
+          </iframe>
+          <div class="load-bar" id="loadBar"></div>
+        </div>
+      </div>
+
+      <div class="notice">
+        ⚠ &nbsp;Some sites enforce X-Frame-Options and will block iframe embedding. Use <strong>&nbsp;↗ External&nbsp;</strong> to open them in a dedicated browser tab.
+      </div>
+
+      <div class="tools-section">
+        <div class="tools-header">
+          <div class="tools-title">// Intelligence Tools</div>
+          <div class="tools-count" id="countLabel">24 results</div>
+        </div>
+        <div class="tools-grid" id="grid"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const CATS = {
+  'Threat Intelligence': { color:'#ff3b5c', abbr:'THREAT' },
+  'Server':              { color:'#00ffe7', abbr:'SERVER' },
+  'Codes Search':        { color:'#39ffa0', abbr:'CODE'   },
+  'Attack Surface':      { color:'#ffb340', abbr:'ATTACK' },
+  'OSINT':               { color:'#a855f7', abbr:'OSINT'  },
+  'WiFi Networks':       { color:'#3b82f6', abbr:'WIFI'   },
+  'Vulnerabilities':     { color:'#fb923c', abbr:'VULN'   },
+  'Certificate Search':  { color:'#e879f9', abbr:'CERT'   },
+  'Email Addresses':     { color:'#84cc16', abbr:'EMAIL'  },
+  'Dorks':               { color:'#f472b6', abbr:'DORK'   },
+};
+
+const TOOLS = [
+  { id:1,  name:'shodan.io',        url:'https://shodan.io',            cat:'Server'              },
+  { id:2,  name:'google.com',       url:'https://google.com',           cat:'Dorks'               },
+  { id:3,  name:'wigle.net',        url:'https://wigle.net',            cat:'WiFi Networks'       },
+  { id:4,  name:'grep.app',         url:'https://grep.app',             cat:'Codes Search'        },
+  { id:5,  name:'app.binaryedge',   url:'https://app.binaryedge.io',    cat:'Threat Intelligence' },
+  { id:6,  name:'onyphe.io',        url:'https://onyphe.io',            cat:'Server'              },
+  { id:7,  name:'viz.greynoise.io', url:'https://viz.greynoise.io',     cat:'Threat Intelligence' },
+  { id:8,  name:'censys.io',        url:'https://search.censys.io',     cat:'Server'              },
+  { id:9,  name:'hunter.io',        url:'https://hunter.io',            cat:'Email Addresses'     },
+  { id:10, name:'fofa.info',        url:'https://fofa.info',            cat:'Threat Intelligence' },
+  { id:11, name:'zoomeye.org',      url:'https://zoomeye.org',          cat:'Threat Intelligence' },
+  { id:12, name:'leakix.net',       url:'https://leakix.net',           cat:'Threat Intelligence' },
+  { id:13, name:'intelx.io',        url:'https://intelx.io',            cat:'OSINT'               },
+  { id:14, name:'app.netlas.io',    url:'https://app.netlas.io',        cat:'Attack Surface'      },
+  { id:15, name:'searchcode.com',   url:'https://searchcode.com',       cat:'Codes Search'        },
+  { id:16, name:'urlscan.io',       url:'https://urlscan.io',           cat:'Threat Intelligence' },
+  { id:17, name:'publicwww.com',    url:'https://publicwww.com',        cat:'Codes Search'        },
+  { id:18, name:'fullhunt.io',      url:'https://fullhunt.io',          cat:'Attack Surface'      },
+  { id:19, name:'socradar.io',      url:'https://socradar.io',          cat:'Threat Intelligence' },
+  { id:20, name:'binaryedge.io',    url:'https://binaryedge.io',        cat:'Attack Surface'      },
+  { id:21, name:'ivre.rocks',       url:'https://ivre.rocks',           cat:'Server'              },
+  { id:22, name:'crt.sh',           url:'https://crt.sh',               cat:'Certificate Search'  },
+  { id:23, name:'vulners.com',      url:'https://vulners.com',          cat:'Vulnerabilities'     },
+  { id:24, name:'pulsedive.com',    url:'https://pulsedive.com',        cat:'Threat Intelligence' },
+];
+
+let activeCat  = 'all';
+let activeTool = null;
+let visits     = 0;
+
+// Clock
+function tick() {
+  const now = new Date();
+  const p = n => String(n).padStart(2,'0');
+  document.getElementById('clock').textContent = `${p(now.getUTCHours())}:${p(now.getUTCMinutes())}:${p(now.getUTCSeconds())} UTC`;
+}
+setInterval(tick, 1000); tick();
+
+// Build categories
+function buildCats() {
+  const counts = {};
+  TOOLS.forEach(t => counts[t.cat] = (counts[t.cat]||0)+1);
+  const list = document.getElementById('catList');
+  list.innerHTML = '';
+
+  const allRow = row('All Tools', '#3f5878', TOOLS.length, activeCat==='all');
+  allRow.onclick = () => { activeCat='all'; buildCats(); render(); };
+  list.appendChild(allRow);
+
+  Object.entries(CATS).forEach(([cat, meta]) => {
+    if (!counts[cat]) return;
+    const r = row(cat, meta.color, counts[cat], activeCat===cat);
+    r.onclick = () => { activeCat=cat; buildCats(); render(); };
+    list.appendChild(r);
+  });
+}
+
+function row(name, color, count, active) {
+  const el = document.createElement('div');
+  el.className = 'cat-row' + (active ? ' active' : '');
+  el.innerHTML = `
+    <div class="cat-pip" style="background:${color}"></div>
+    <div class="cat-name">${name}</div>
+    <div class="cat-n">${count}</div>
+  `;
+  return el;
+}
+
+// Render grid
+function render() {
+  const q = (document.getElementById('q').value||'').toLowerCase().trim();
+  const filtered = TOOLS.filter(t => {
+    const mc = activeCat==='all' || t.cat===activeCat;
+    const mt = !q || t.name.includes(q) || t.cat.toLowerCase().includes(q);
+    return mc && mt;
+  });
+
+  document.getElementById('s-shown').textContent    = filtered.length;
+  document.getElementById('countLabel').textContent = `${filtered.length} result${filtered.length!==1?'s':''}`;
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  filtered.forEach((t, i) => {
+    const meta = CATS[t.cat] || { color:'#00ffe7', abbr:'TOOL' };
+    const card = document.createElement('div');
+    card.className = 'tool-card' + (activeTool?.id===t.id ? ' active' : '');
+    card.style.cssText = `--c:${meta.color}; animation-delay:${Math.min(i*0.03,0.4)}s`;
+    card.innerHTML = `
+      <div class="tc-top">
+        <div class="tc-num">#${String(t.id).padStart(2,'0')}</div>
+        <div class="tc-badge">${meta.abbr}</div>
+      </div>
+      <div class="tc-name">${t.name}</div>
+      <div class="tc-bottom">
+        <div class="tc-dot"></div>
+        <div class="tc-arrow">→</div>
+      </div>
+    `;
+    card.onclick = () => loadTool(t);
+    grid.appendChild(card);
+  });
+}
+
+// Load tool
+function loadTool(t) {
+  activeTool = t;
+  visits++;
+  document.getElementById('s-visits').textContent = visits;
+
+  const bar = document.getElementById('addrBar');
+  bar.textContent = t.url;
+  bar.classList.add('active');
+  document.getElementById('extLink').href = t.url;
+
+  // Progress bar animation
+  const lb = document.getElementById('loadBar');
+  lb.style.transition = 'none'; lb.style.width = '0';
+  setTimeout(() => {
+    lb.style.transition = 'width .4s ease';
+    lb.style.width = '65%';
+    setTimeout(() => { lb.style.width = '92%'; }, 500);
+    setTimeout(() => {
+      lb.style.width = '100%';
+      setTimeout(() => { lb.style.width = '0'; }, 300);
+    }, 1200);
+  }, 30);
+
+  const frame = document.getElementById('frame');
+  const empty = document.getElementById('emptyState');
+  frame.classList.remove('loaded');
+  empty.style.display = 'none';
+  frame.src = t.url;
+  frame.onload = () => frame.classList.add('loaded');
+
+  render();
+
+  if (window.innerWidth < 800) {
+    document.querySelector('.viewer').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+}
+
+function reloadFrame() {
+  if (!activeTool) return;
+  const frame = document.getElementById('frame');
+  frame.classList.remove('loaded');
+  frame.src = activeTool.url;
+  frame.onload = () => frame.classList.add('loaded');
+}
+
+function openSelected() {
+  if (activeTool) window.open(activeTool.url, '_blank');
+  else alert('Select a tool first.');
+}
+
+function copyUrl() {
+  if (!activeTool) { alert('Select a tool first.'); return; }
+  navigator.clipboard.writeText(activeTool.url)
+    .then(() => alert('Copied: ' + activeTool.url))
+    .catch(() => prompt('Copy this URL:', activeTool.url));
+}
+
+function openBulk() {
+  const q = (document.getElementById('q').value||'').toLowerCase().trim();
+  const filtered = TOOLS.filter(t => {
+    const mc = activeCat==='all' || t.cat===activeCat;
+    const mt = !q || t.name.includes(q) || t.cat.toLowerCase().includes(q);
+    return mc && mt;
+  });
+  if (!filtered.length) return;
+  if (filtered.length > 6 && !confirm(`This will open ${filtered.length} tabs. Continue?`)) return;
+  filtered.forEach(t => window.open(t.url, '_blank'));
+}
+
+buildCats();
+render();
+</script>
+</body>
+</html>
